@@ -1,10 +1,7 @@
-import os
-
 from fastapi import FastAPI
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 
 app = FastAPI(title="DispatchHub API")
-engine = create_engine(os.environ["DATABASE_URL"])
 
 @app.get("/health")
 def health():
