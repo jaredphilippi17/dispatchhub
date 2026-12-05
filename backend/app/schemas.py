@@ -61,3 +61,12 @@ class JobOut(JobCreate):
     status: JobStatus
     created_at: datetime
     updated_at: datetime
+
+
+class AssignRequest(BaseModel):
+    driver_id: int
+    vehicle_id: int | None = None
+
+
+class StatusUpdate(BaseModel):
+    status: JobStatus    

@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from app import models, schemas
 from app.database import get_db
 
+from app.services import dispatch
+
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
@@ -41,3 +43,22 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
+
+
+@router.post("/{job_id}/assign", response_model=schemas.JobOut)
+def assign_job(
+    job_id: int, payload: schemas.AssignRequest, db: Session = Depends(get_db)
+):
+    return dispatch.assign_job(db, job_id, payload.driver_id, payload.vehicle_id)
+
+
+@router.post("/{job_id}/status", response_model=schemas.JobOut)
+def update_job_status(
+    job_id: int, payload: schemas.StatusUpdate, db: Session = Depends(get_db)
+):
+    return dispatch.change_status(db, job_id, payload.status)
+
+
+@router.post("/{job_id}/unassign", response_model=schemas.JobOut)
+def unassign_job(job_id: int, db: Session = Depends(get_db)):
+    return dispatch.unassign_job(db, job_id)
