@@ -21,6 +21,11 @@ class JobStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
+class Role(str, enum.Enum):
+    DISPATCHER = "dispatcher"
+    DRIVER = "driver"
+
+
 class Customer(Base):
     __tablename__ = "customers"
 
@@ -87,3 +92,20 @@ class Job(Base):
     customer: Mapped["Customer"] = relationship(back_populates="jobs")
     driver: Mapped["Driver | None"] = relationship(back_populates="jobs")
     vehicle: Mapped["Vehicle | None"] = relationship(back_populates="jobs")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    hashed_password: Mapped[str] = mapped_column(String(255))
+    role: Mapped[Role] = mapped_column(Enum(Role))
+    # Links a driver login to a row in the drivers table
+    driver_id: Mapped[int | None] = mapped_column(
+        ForeignKey("drivers.id"), unique=True
+    )
+    is_active: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

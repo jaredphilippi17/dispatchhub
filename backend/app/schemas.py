@@ -1,8 +1,8 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models import DriverStatus, JobStatus
+from app.models import DriverStatus, JobStatus, Role
 
 
 class CustomerCreate(BaseModel):
@@ -69,4 +69,34 @@ class AssignRequest(BaseModel):
 
 
 class StatusUpdate(BaseModel):
-    status: JobStatus    
+    status: JobStatus 
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class UserCreate(BaseModel):
+    email: str = Field(max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    role: Role
+    driver_id: int | None = None
+
+    @model_validator(mode="after")
+    def check_driver_link(self):
+        if self.role == Role.DRIVER and self.driver_id is None:
+            raise ValueError("driver_id is required for driver users")
+        if self.role == Role.DISPATCHER and self.driver_id is not None:
+            raise ValueError("dispatchers cannot be linked to a driver")
+        return self
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    role: Role
+    driver_id: int | None
+    is_active: bool   
