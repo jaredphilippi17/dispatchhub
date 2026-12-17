@@ -33,3 +33,37 @@ export interface Token {
   access_token: string;
   token_type: string;
 }
+
+export type DriverStatus = "available" | "on_job" | "off_duty";
+
+export interface Customer {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  created_at: string;
+}
+
+export interface Driver {
+  id: number;
+  name: string;
+  phone: string | null;
+  status: DriverStatus;
+  created_at: string;
+}
+
+export interface Vehicle {
+  id: number;
+  plate: string;
+  description: string | null;
+  capacity_kg: number | null;
+  is_active: boolean;
+}
+
+export interface NewJob {
+  customer_id: number;
+  pickup_address: string;
+  dropoff_address: string;
+  scheduled_at: string | null;
+  notes: string | null;
+}

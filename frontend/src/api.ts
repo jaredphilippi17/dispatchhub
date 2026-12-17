@@ -1,4 +1,4 @@
-import type { Job, JobStatus, Token, User } from "./types";
+import type { Customer, Driver, Job, JobStatus, NewJob, Token, User, Vehicle } from "./types";
 
 const TOKEN_KEY = "dispatchhub_token";
 
@@ -40,6 +40,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+const post = (body?: unknown): RequestInit => ({
+  method: "POST",
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
 export const api = {
   login: (email: string, password: string) =>
     // The backend's login endpoint expects form data, not JSON
@@ -48,6 +53,22 @@ export const api = {
       body: new URLSearchParams({ username: email, password }),
     }),
   me: () => request<User>("/auth/me"),
+
+  // Dispatcher
   listJobs: (status?: JobStatus) =>
-    request<Job[]>(`/jobs${status ? `?status=${status}` : ""}`),
+    request<Job[]>(`/jobs?limit=200${status ? `&status=${status}` : ""}`),
+  listCustomers: () => request<Customer[]>("/customers?limit=200"),
+  listDrivers: () => request<Driver[]>("/drivers?limit=200"),
+  listVehicles: () => request<Vehicle[]>("/vehicles?limit=200"),
+  createJob: (data: NewJob) => request<Job>("/jobs", post(data)),
+  assignJob: (id: number, driverId: number, vehicleId: number | null) =>
+    request<Job>(`/jobs/${id}/assign`, post({ driver_id: driverId, vehicle_id: vehicleId })),
+  setJobStatus: (id: number, status: JobStatus) =>
+    request<Job>(`/jobs/${id}/status`, post({ status })),
+  unassignJob: (id: number) => request<Job>(`/jobs/${id}/unassign`, post()),
+
+  // Driver
+  myJobs: () => request<Job[]>("/me/jobs"),
+  setMyJobStatus: (id: number, status: JobStatus) =>
+    request<Job>(`/me/jobs/${id}/status`, post({ status })),
 };

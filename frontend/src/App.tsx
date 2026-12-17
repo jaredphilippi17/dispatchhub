@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth";
 import JobBoard from "./pages/JobBoard";
 import Login from "./pages/Login";
+import DriverView from "./pages/DriverView";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -26,7 +27,7 @@ function Dashboard() {
         {user?.role === "dispatcher" ? (
           <JobBoard />
         ) : (
-          <p>Driver view coming in the next step.</p>
+          <DriverView />
         )}
       </main>
     </>
