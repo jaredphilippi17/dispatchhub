@@ -81,3 +81,16 @@ jobs:
 
       - name: Build (includes type-check)
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build production images
+        run: docker compose -f docker-compose.prod.yml build
+        env:
+          POSTGRES_USER: dispatch
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: dispatch
+          SECRET_KEY: ci-only-throwaway-key
